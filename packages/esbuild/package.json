@@ -42,11 +42,11 @@
   },
   "devDependencies": {
     "@types/node": "26.6.5",
-    "@vitest/coverage-v8": "4.1.11",
+    "@vitest/coverage-v8": "4.1.12",
     "esbuild": "0.28.2",
     "oxlint": "1.88.0",
     "typescript": "6.0.3",
-    "vitest": "4.1.11",
+    "vitest": "4.1.12",
     "@ts-capture/core": "workspace:*"
   },
   "author": "Sverre Ølnes <sverre.olnes@gmail.com>",
