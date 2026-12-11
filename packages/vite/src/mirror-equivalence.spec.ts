@@ -86,6 +86,13 @@ function viteType(
   return entry[2][0][0];
 }
 
+/** A function whose source reads as a dependency's does, unprinted by any transform. */
+function withSource(source: string): Function {
+  const fn = function () {};
+  Object.defineProperty(fn, "toString", { value: () => source });
+  return fn;
+}
+
 describe("vite runtime mirror ≡ core walker", () => {
   describe("function signatures (resolveFunctionType mirror)", () => {
     // The highest-drift surface: both implementations re-derive a TS function
@@ -185,6 +192,31 @@ describe("vite runtime mirror ≡ core walker", () => {
       },
       { label: "class constructor (=> typeof)", fn: class Widget {} },
       { label: "native function (=> Function)", fn: parseInt },
+      {
+        label: "params over several lines",
+        fn: withSource("function (\n  item,\n  index,\n) { return item; }"),
+      },
+      {
+        label: "a call in a default",
+        fn: withSource("function (item = String(), index) { return item; }"),
+      },
+      { label: "an arrow in a default", fn: withSource("(item = () => 1, index) => item") },
+      {
+        label: "a paren in a default string",
+        fn: withSource('function (item = ")", index) { return item; }'),
+      },
+      {
+        label: "a comment in the list",
+        fn: withSource("function (/* (opt) */ item, index) { return item; }"),
+      },
+      {
+        label: "a line comment in the list",
+        fn: withSource("function (item, // (x)\n  index) { return item; }"),
+      },
+      {
+        label: "a comment before the list",
+        fn: withSource("function /* (c) */ pick(item, index) { return item; }"),
+      },
     ];
 
     fns.forEach(({ label, fn }, i) => {

@@ -455,6 +455,38 @@ export function getCollectorSnippet(
     finally { visited.delete(value); }
   }
 
+  // Mirror of type-signature.ts:parameterList.
+  function __tscptr__parameterList(source) {
+    var list = "";
+    var depth = 0;
+    for (var i = 0; i < source.length; i++) {
+      var ch = source.charAt(i);
+      if (ch === "/" && source.charAt(i + 1) === "*") {
+        i = source.indexOf("*/", i + 2) + 1;
+        if (i === 0) break;
+        continue;
+      }
+      if (ch === "/" && source.charAt(i + 1) === "/") {
+        i = source.indexOf("\\n", i);
+        if (i === -1) break;
+        continue;
+      }
+      if (ch === '"' || ch === "'" || ch === "\`") {
+        var end = i + 1;
+        while (end < source.length && source.charAt(end) !== ch) {
+          end += source.charAt(end) === "\\\\" ? 2 : 1;
+        }
+        if (depth > 0) list += ch + ch;
+        i = end;
+        continue;
+      }
+      if (ch === "(" && ++depth === 1) continue;
+      if (ch === ")" && --depth === 0) return list;
+      if (depth > 0) list += ch;
+    }
+    return list;
+  }
+
   function __tscptr__getReferenceTypeName(value, depth, maxDepth, visited) {
     if (Array.isArray(value)) {
       if (value.length === 0) return "unknown[]";
@@ -506,12 +538,15 @@ export function getCollectorSnippet(
         var isAsync = source.indexOf("async ") === 0;
         // "async function*" contains "function*", so one check covers both.
         var isGenerator = source.indexOf("function*") !== -1;
-        var s = source.split("=>")[0];
-        s = s.indexOf("(") !== -1 ? (s.match(/\\(.*?\\)/g) || ["()"])[0] : "(" + s + ")";
+        // A bare arrow's one parameter stands before its \`=>\`; any other
+        // function's list is the first parenthesised one.
+        var arrow = source.indexOf("=>");
+        var paren = source.indexOf("(");
+        var bareArrow = paren === -1 || (arrow !== -1 && arrow < paren);
+        var inner = bareArrow ? source.slice(0, arrow === -1 ? source.length : arrow) : __tscptr__parameterList(source);
         // Depth-tracking arg split: a naive .split(",") breaks destructured
         // params like ({a, b}) into ["{a", " b}"]. Mirror of
         // type-signature.ts:resolveFunctionType depth scan.
-        var inner = s.replace(/^\\(|\\)$/g, "");
         var args = [];
         var depth_ = 0;
         var current = "";

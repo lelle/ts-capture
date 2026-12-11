@@ -66,6 +66,40 @@ export function encodeClassWithChain(name: string, chain: string[]): string {
   return `${name} /* @sa:${chain.join("|")} */`;
 }
 
+/**
+ * The text inside the first parenthesised list of a function's source, read
+ * by counting parentheses. Comments are dropped and strings emptied: only the
+ * parameter names are read from it, and either may hold `(`, `)` or `,`.
+ */
+function parameterList(source: string): string {
+  let list = "";
+  let depth = 0;
+  for (let i = 0; i < source.length; i++) {
+    const ch = source[i];
+    if (ch === "/" && source[i + 1] === "*") {
+      i = source.indexOf("*/", i + 2) + 1;
+      if (i === 0) break;
+      continue;
+    }
+    if (ch === "/" && source[i + 1] === "/") {
+      i = source.indexOf("\n", i);
+      if (i === -1) break;
+      continue;
+    }
+    if (ch === '"' || ch === "'" || ch === "`") {
+      let end = i + 1;
+      while (end < source.length && source[end] !== ch) end += source[end] === "\\" ? 2 : 1;
+      if (depth > 0) list += ch + ch;
+      i = end;
+      continue;
+    }
+    if (ch === "(" && ++depth === 1) continue;
+    if (ch === ")" && --depth === 0) return list;
+    if (depth > 0) list += ch;
+  }
+  return list;
+}
+
 export function resolveFunctionType(fn: Function): string {
   let source: string;
   try {
@@ -93,14 +127,19 @@ export function resolveFunctionType(fn: Function): string {
   const isAsync = source.startsWith("async ");
   const isGenerator = source.includes("function*") || source.includes("async function*");
 
-  let argsStr = source.split("=>")[0];
-  argsStr = argsStr.includes("(") ? (argsStr.match(/\(.*?\)/g) || ["()"])[0] : `(${argsStr})`;
+  // A bare arrow's one parameter stands before its `=>`; any other function's
+  // list is the first parenthesised one.
+  const arrow = source.indexOf("=>");
+  const paren = source.indexOf("(");
+  const bareArrow = paren === -1 || (arrow !== -1 && arrow < paren);
+  const inner = bareArrow
+    ? source.slice(0, arrow === -1 ? undefined : arrow)
+    : parameterList(source);
 
   // Split on top-level commas only — naive .split(",") would break a
   // destructured param like ({a, b}) into ["{a", " b}"], which downstream
   // produces invalid type signatures like `(aObject: {a: unknown}, b}: unknown)`.
   // We track brace/bracket/paren depth and split only when depth == 0.
-  const inner = argsStr.replace(/^\(|\)$/g, "");
   const args: string[] = [];
   let depth = 0;
   let current = "";
