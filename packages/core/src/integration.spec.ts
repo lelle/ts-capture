@@ -248,6 +248,28 @@ process(k);`;
     });
   });
 
+  describe("a callback with a default value before another parameter", () => {
+    const source = `
+function each(arr, cb) {
+    arr.forEach((v, i) => cb(String(v), i));
+}
+function label(prefix = "", n) { return prefix + n; }
+each([1, 2], label);`;
+
+    it("keeps the defaulted parameter in its place in the signature", () => {
+      expect(pipeline(source)).toTypeAs("cb", "(prefix: string, n: number) => string");
+    });
+
+    it("leaves the defaulted parameter to its initializer", () => {
+      expect(pipeline(source)).toLeaveUntyped("prefix");
+    });
+
+    it("keeps a written type with a default required when a required parameter follows", () => {
+      const written = source.replace('prefix = ""', 'prefix: string = ""');
+      expect(pipeline(written)).toTypeAs("cb", "(prefix: string, n: number) => string");
+    });
+  });
+
   it("infers full signature for anonymous inline arrows passed as call args", () => {
     // Inline arrows have no name to register by, so the transformer wraps
     // each one in `__tscptr__.regFn(arrow, …)` at creation; the cross-ref
