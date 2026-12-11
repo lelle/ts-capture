@@ -43,6 +43,13 @@ export interface ExtraOptions {
    */
   annotated?: boolean;
   /**
+   * Set on an untyped parameter with a default value that a required
+   * parameter follows. It is observed only to keep its place in the signature
+   * built for the function as a value; apply drops it and leaves the
+   * parameter to its default.
+   */
+  signatureOnly?: boolean;
+  /**
    * On a return: the function's parameters that have a written type, as
    * `[pos, name, type]`. Those are not observed for apply, and the signature
    * built from the observed ones needs them in their places.

@@ -70,6 +70,7 @@ function paramSite(
   }
   if (context.fnRetPos !== undefined) opts.fnRetPos = context.fnRetPos;
   if (param.type) opts.annotated = true;
+  else if (param.initializer) opts.signatureOnly = true;
   return { kind: "param", pos, opts };
 }
 
@@ -93,6 +94,16 @@ function returnSite(
   return { kind: "return", pos: findCloseParenPos(node, sourceFile), opts };
 }
 
+/** A parameter after this one must be passed, so this one cannot be optional. */
+export function isFollowedByRequired(
+  parameters: ts.NodeArray<ts.ParameterDeclaration>,
+  index: number,
+): boolean {
+  return parameters
+    .slice(index + 1)
+    .some((p) => !p.initializer && !p.questionToken && !p.dotDotDotToken);
+}
+
 function writtenParams(
   node: ts.FunctionLikeDeclaration,
   sourceFile: ts.SourceFile,
@@ -101,7 +112,10 @@ function writtenParams(
     if (!param.type) return [];
     const pos = param.name.getEnd() + (param.questionToken ? 1 : 0);
     const base = ts.isIdentifier(param.name) ? param.name.text : `arg${index}`;
-    const optional = param.questionToken || param.initializer ? "?" : "";
+    const optional =
+      param.questionToken || (param.initializer && !isFollowedByRequired(node.parameters, index))
+        ? "?"
+        : "";
     const name = `${param.dotDotDotToken ? "..." : ""}${base}${optional}`;
     return [[pos, name, param.type.getText(sourceFile)]];
   });

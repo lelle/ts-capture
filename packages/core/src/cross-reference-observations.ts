@@ -138,8 +138,8 @@ export function crossReferenceObservations(input: CrossRefInput): CollectedTypeI
       const { filename, pos, opts } = JSON.parse(key) as LogKey;
       // paramReturn entries are internal — consumed below as upgrade input for
       // the value-observation at the same position, never emitted to apply as
-      // annotations. Drop them from output.
-      if (opts.paramReturn) return null;
+      // annotations. Drop them from output, and signatureOnly params with them.
+      if (opts.paramReturn || opts.signatureOnly) return null;
       let types = [...typeSet].map(
         (v) =>
           JSON.parse(v) as [
