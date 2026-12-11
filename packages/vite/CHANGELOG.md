@@ -1,5 +1,12 @@
 # @ts-capture/vite
 
+## 0.6.1
+
+### Patch Changes
+
+- Updated dependencies [[`260b892`](https://github.com/lelle/ts-capture/commit/260b8928c05e40e23cb5b8fff32b4278a6225078)]:
+  - @ts-capture/core@0.6.1
+
 ## 0.6.0
 
 ### Patch Changes
