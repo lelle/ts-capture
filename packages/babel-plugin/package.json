@@ -41,12 +41,12 @@
     "@ts-capture/core": "workspace:*"
   },
   "devDependencies": {
-    "@babel/core": "8.0.7",
-    "@babel/preset-typescript": "8.0.7",
+    "@babel/core": "8.1.5",
+    "@babel/preset-typescript": "8.1.5",
     "@ts-capture/core": "workspace:*",
-    "@types/node": "26.6.5",
+    "@types/node": "26.6.11",
     "@vitest/coverage-v8": "4.1.12",
-    "oxlint": "1.88.0",
+    "oxlint": "1.96.0",
     "typescript": "6.0.3",
     "vitest": "4.1.12"
   },
