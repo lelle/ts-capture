@@ -395,6 +395,8 @@ function deepMergeInfer(
   };
 }
 
+const PROTOTYPE_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
 /**
  * Parse `--infer.<dot.path>=<value>` CLI flags into a DeepPartial<InferOptions>.
  * Values are coerced: "true"/"false" → boolean, numeric strings → number,
@@ -410,6 +412,7 @@ export function parseInferFlagOverrides(args: string[]): DeepPartial<InferOption
     const eqIdx = arg.indexOf("=");
     if (eqIdx < 0) continue;
     const dotPath = arg.slice("--infer.".length, eqIdx).split(".");
+    if (dotPath.some((key) => PROTOTYPE_KEYS.has(key))) continue;
     const rawValue = arg.slice(eqIdx + 1);
     let coerced: unknown;
     if (rawValue === "true") coerced = true;

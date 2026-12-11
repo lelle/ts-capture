@@ -209,5 +209,14 @@ describe("InferOptions", () => {
     it("ignores --infer flags without =value", () => {
       expect(parseInferFlagOverrides(["--infer.literal.string"])).toEqual({});
     });
+
+    it.each(["__proto__.polluted", "constructor.prototype.polluted", "literal.__proto__.polluted"])(
+      "ignores a flag whose path %s reaches the prototype",
+      (path) => {
+        const r = parseInferFlagOverrides([`--infer.${path}=true`, "--infer.literal.string=true"]);
+        expect(r).toEqual({ literal: { string: true } });
+        expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+      },
+    );
   });
 });
