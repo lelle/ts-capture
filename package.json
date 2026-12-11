@@ -30,20 +30,20 @@
   },
   "devDependencies": {
     "@changesets/changelog-github": "1.0.1",
-    "@changesets/cli": "3.0.3",
+    "@changesets/cli": "3.1.0",
     "@typescript-eslint/eslint-plugin": "8.74.0",
     "@typescript-eslint/parser": "8.74.0",
     "eslint": "10.16.0",
-    "eslint-plugin-jsdoc": "65.3.12",
-    "eslint-plugin-perfectionist": "5.12.1",
-    "eslint-plugin-regexp": "3.3.1",
+    "eslint-plugin-jsdoc": "65.7.1",
+    "eslint-plugin-perfectionist": "5.14.0",
+    "eslint-plugin-regexp": "3.3.3",
     "husky": "9.1.7",
-    "knip": "6.42.0",
-    "lint-staged": "17.6.0",
-    "prettier": "3.9.10"
+    "knip": "6.51.1",
+    "lint-staged": "17.6.3",
+    "prettier": "3.10.2"
   },
   "lint-staged": {
     "*": "prettier --write --ignore-unknown"
   },
-  "packageManager": "pnpm@12.12.0+sha512.2ee06ac86db554cf384421461220f0e336a487bfd41b2acd04e17a86b1487832fe45e8d1743f7fc52acc77de12d2356b536fedf8229fc483239e40b13d474449"
+  "packageManager": "pnpm@12.27.0+sha512.49a274cf0cd4b3674b4f03c089f686cd7437083d35f4393146f9262c1b3bb7cede18743b849b4d28c48b693952597e8f59da02115c53142b691e38e852088d05"
 }

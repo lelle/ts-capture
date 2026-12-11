@@ -41,12 +41,12 @@
   },
   "devDependencies": {
     "@ts-capture/core": "workspace:*",
-    "@types/node": "26.6.5",
+    "@types/node": "26.6.11",
     "@vitest/coverage-v8": "4.1.12",
     "jsdom": "29.1.1",
-    "oxlint": "1.88.0",
+    "oxlint": "1.96.0",
     "typescript": "6.0.3",
-    "vite": "8.3.4",
+    "vite": "8.4.1",
     "vitest": "4.1.12"
   },
   "author": "Sverre Ølnes <sverre.olnes@gmail.com>",
