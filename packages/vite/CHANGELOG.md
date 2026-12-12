@@ -1,5 +1,13 @@
 # @ts-capture/vite
 
+## 0.6.2
+
+### Patch Changes
+
+- [#29](https://github.com/lelle/ts-capture/pull/29) [`12127af`](https://github.com/lelle/ts-capture/commit/12127afcb041f52c595c94f11dab53b0c342fd55) Thanks [@lelle](https://github.com/lelle)! - A function value that no transform has reprinted, such as one from a dependency, has its parameters read in full. A parameter list over several lines used to be read as empty, and a comment, a call or an arrow in a default value cut the list short, so the type written for it took fewer parameters than the function has and calls passing a fuller function failed to compile.
+- Updated dependencies [[`625ed08`](https://github.com/lelle/ts-capture/commit/625ed08812fe32c60b6b693cfa6b773ad96ae8b1), [`12127af`](https://github.com/lelle/ts-capture/commit/12127afcb041f52c595c94f11dab53b0c342fd55)]:
+  - @ts-capture/core@0.6.2
+
 ## 0.6.1
 
 ### Patch Changes
