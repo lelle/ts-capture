@@ -2,7 +2,7 @@ import ts from "typescript";
 
 import type { ExtraOptions } from "./type-collector.js";
 
-import { findInstrumentationSite, isFollowedByRequired } from "./instrumentation-site-spec.js";
+import { findInstrumentationSite } from "./instrumentation-site-spec.js";
 import {
   createNamingWrap,
   createRegFnWrap,
@@ -515,17 +515,15 @@ function visitorFactory(
       }
 
       // Parameter instrumentation
-      for (const [index, param] of node.parameters.entries()) {
-        const observed = param.initializer
-          ? !param.type && isFollowedByRequired(node.parameters, index)
-          : !param.type || options.observeAnnotated;
-        if (observed && node.body) {
+      for (const param of node.parameters) {
+        if ((!param.type || options.observeAnnotated) && node.body) {
           // A written type reaches the signature from the return's
           // `writtenParams`, not from what verify observes here.
           const site = findInstrumentationSite(param, "param", source, {
             fn: node as ts.FunctionLikeDeclarationBase,
             fnRetPos: param.type ? undefined : applyRetPos,
-          })!;
+          });
+          if (!site) continue;
           instrumentStmts.push(
             createTscptrCall(getParameterName(param), site.pos, source.fileName, site.opts),
           );

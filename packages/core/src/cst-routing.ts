@@ -69,11 +69,12 @@ export function routeEntries(
   const bySite = new Map<string, CollectedTypeInfo[number]>();
   for (const entry of typeInfo) {
     const [file, pos, types, opts] = entry;
-    // Neither is input to apply, so neither is counted, as in `apply-types.ts`:
-    // a `paramReturn` record says what calling the parameter returned, not
-    // what the parameter is, and a written type is observed only for `verify`.
+    // None is input to apply, so none is counted: a `paramReturn` record says
+    // what calling the parameter returned, a written type is observed only for
+    // `verify`, and a `signatureOnly` parameter is left to its default.
     if (opts?.paramReturn) continue;
     if (opts?.annotated) continue;
+    if (opts?.signatureOnly) continue;
     if (telemetry) telemetry.totalEntries++;
     const kind = opts?.thisType
       ? "this"

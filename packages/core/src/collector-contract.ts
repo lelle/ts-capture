@@ -43,10 +43,8 @@ export interface ExtraOptions {
    */
   annotated?: boolean;
   /**
-   * Set on an untyped parameter with a default value that a required
-   * parameter follows. It is observed only to keep its place in the signature
-   * built for the function as a value; apply drops it and leaves the
-   * parameter to its default.
+   * Set on an untyped parameter with a default, observed only to keep its
+   * place in the signature of the function as a value. Apply drops it.
    */
   signatureOnly?: boolean;
   /**

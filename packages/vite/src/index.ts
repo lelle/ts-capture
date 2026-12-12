@@ -670,7 +670,10 @@ export function getCollectorSnippet(
     if (__tscptr__in_record) return; // re-entry guard, see __tscptr__in_record decl
     __tscptr__in_record = true;
     try {
-      var key = JSON.stringify({ filename: filename, pos: pos, opts: JSON.parse(optsJson) });
+      var opts = JSON.parse(optsJson);
+      // Observed for the signatures core builds; this collector builds none.
+      if (opts.signatureOnly) return;
+      var key = JSON.stringify({ filename: filename, pos: pos, opts: opts });
       if (!__tscptr__logs[key]) __tscptr__logs[key] = new Set();
       var typeName;
       try { typeName = __tscptr__getTypeName(value); }
