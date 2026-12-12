@@ -62,6 +62,15 @@ function paramSite(
 ): InstrumentationSite | null {
   const fn = context.fn;
   if (!fn) return null;
+  // A default gives the parameter its type, so it is observed only where a
+  // signature would otherwise lose its place.
+  if (
+    param.initializer &&
+    (context.fnRetPos === undefined ||
+      !isFollowedByRequired(fn.parameters, fn.parameters.indexOf(param)))
+  ) {
+    return null;
+  }
   const pos = param.name.getEnd() + (param.questionToken ? 1 : 0);
   const opts: ExtraOptions = {};
   if (ts.isArrowFunction(fn)) opts.arrow = true;
@@ -70,7 +79,7 @@ function paramSite(
   }
   if (context.fnRetPos !== undefined) opts.fnRetPos = context.fnRetPos;
   if (param.type) opts.annotated = true;
-  else if (param.initializer) opts.signatureOnly = true;
+  if (param.initializer) opts.signatureOnly = true;
   return { kind: "param", pos, opts };
 }
 
@@ -95,7 +104,7 @@ function returnSite(
 }
 
 /** A parameter after this one must be passed, so this one cannot be optional. */
-export function isFollowedByRequired(
+function isFollowedByRequired(
   parameters: ts.NodeArray<ts.ParameterDeclaration>,
   index: number,
 ): boolean {

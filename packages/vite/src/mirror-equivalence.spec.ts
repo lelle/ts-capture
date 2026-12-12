@@ -229,6 +229,18 @@ describe("vite runtime mirror ≡ core walker", () => {
     });
   });
 
+  // The built-in collector builds no signatures, so it has no use for these.
+  it("reports no parameter observed only for a signature, as core does not", () => {
+    const opts = { signatureOnly: true, fnRetPos: 9 };
+    const ctx = createCollectionContext({ literalOptions: OPTS_OFF });
+    ctx.record("prefix", "a", 0, "/test.ts", opts);
+    expect(ctx.getCollectedTypes()).toEqual([]);
+
+    const sandbox = makeSandbox(OPTS_OFF);
+    sandbox.__tscptr__("prefix", "a", 0, "/test.ts", JSON.stringify(opts));
+    expect(sandbox.__tscptr__.get()).toEqual([]);
+  });
+
   describe("arrays and tuples (resolveArrayType mirror)", () => {
     const values: unknown[] = [
       ["a", 1],

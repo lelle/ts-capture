@@ -149,6 +149,15 @@ describe.each(TIERS)("annotate, oracle %s", (tier) => {
     expect(out).toTypeAs("n", "number");
   });
 
+  it("leaves a parameter observed only for a signature to its default", () => {
+    const source = 'function label(prefix = "", n) { return prefix + n; }\n';
+    const pos = source.indexOf(" =");
+    const { result } = annotated(tier, source, [
+      entry("target.ts", pos, [["number"]], { signatureOnly: true }),
+    ]);
+    expect(result.text).toBe(source);
+  });
+
   describe("leaves a written type alone and says why", () => {
     const source = "function f(a: number): number { return a; }\nconst n: number = f(1);\n";
     it.each([

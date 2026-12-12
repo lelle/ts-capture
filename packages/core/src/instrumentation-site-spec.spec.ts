@@ -38,6 +38,25 @@ describe("findInstrumentationSite — param", () => {
     expect(site.opts).toEqual({ fnRetPos: 15 });
   });
 
+  describe("a parameter with a default", () => {
+    const siteOf = (params: string, fnRetPos?: number) => {
+      const sf = parse(`function foo(${params}) { return 1; }`);
+      const fn = firstFn(sf);
+      return findInstrumentationSite(fn.parameters[0], "param", sf, { fn, fnRetPos });
+    };
+
+    it("is observed for the signature alone when a required one follows", () => {
+      expect(siteOf('a = "", b', 15)?.opts).toEqual({ fnRetPos: 15, signatureOnly: true });
+    });
+
+    it.each([
+      ["nothing required follows", 'a = "", b = 1', 15],
+      ["no signature is built from it", 'a = "", b', undefined],
+    ])("is not observed when %s", (_, params, fnRetPos) => {
+      expect(siteOf(params, fnRetPos)).toBeNull();
+    });
+  });
+
   it("marks arrow + parens for a paren-less single-param arrow", () => {
     const src = "const f = x => x + 1;";
     const sf = parse(src);
