@@ -1,5 +1,13 @@
 # @ts-capture/core
 
+## 0.6.2
+
+### Patch Changes
+
+- [#28](https://github.com/lelle/ts-capture/pull/28) [`625ed08`](https://github.com/lelle/ts-capture/commit/625ed08812fe32c60b6b693cfa6b773ad96ae8b1) Thanks [@lelle](https://github.com/lelle)! - A function passed as a value keeps a parameter with a default value in its place when a required parameter follows it. Without a written type, the signature written for the receiving parameter used to leave it out, so the next parameter took its place and the calls failed to compile. With a written type, it was marked optional before a required parameter, which TypeScript rejects. The default itself is still left as the code wrote it.
+
+- [#29](https://github.com/lelle/ts-capture/pull/29) [`12127af`](https://github.com/lelle/ts-capture/commit/12127afcb041f52c595c94f11dab53b0c342fd55) Thanks [@lelle](https://github.com/lelle)! - A function value that no transform has reprinted, such as one from a dependency, has its parameters read in full. A parameter list over several lines used to be read as empty, and a comment, a call or an arrow in a default value cut the list short, so the type written for it took fewer parameters than the function has and calls passing a fuller function failed to compile.
+
 ## 0.6.1
 
 ### Patch Changes

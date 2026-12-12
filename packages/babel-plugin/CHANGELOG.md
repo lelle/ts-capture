@@ -1,5 +1,12 @@
 # @ts-capture/babel-plugin
 
+## 0.6.2
+
+### Patch Changes
+
+- Updated dependencies [[`625ed08`](https://github.com/lelle/ts-capture/commit/625ed08812fe32c60b6b693cfa6b773ad96ae8b1), [`12127af`](https://github.com/lelle/ts-capture/commit/12127afcb041f52c595c94f11dab53b0c342fd55)]:
+  - @ts-capture/core@0.6.2
+
 ## 0.6.1
 
 ### Patch Changes
